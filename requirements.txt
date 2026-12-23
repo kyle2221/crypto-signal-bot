@@ -1,0 +1,5 @@
+fastapi>=0.111
+uvicorn>=0.30
+requests>=2.31
+numpy>=1.26
+scikit-learn>=1.5

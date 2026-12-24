@@ -43,7 +43,7 @@ BINANCE_BASES = (
 # are abandoned; the winner is typically the fastest healthy host (<0.3s).
 _HOST_TIMEOUT = 8.0
 
-SUPPORTED_INTERVALS = ("5m", "15m", "1h", "4h", "1d")
+SUPPORTED_INTERVALS = ("1m", "5m", "15m", "30m", "1h", "2h", "4h", "8h", "12h", "1d", "1w")
 
 RSI_PERIOD = 14
 BB_PERIOD = 20

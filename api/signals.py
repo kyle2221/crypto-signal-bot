@@ -43,6 +43,26 @@ WARM_PAIRS = (
 _CACHE: dict = {}
 _CACHE_TTL_SECONDS = 300
 
+# Cache lifetime scales with candle size: a 1m signal is stale after one
+# candle, weekly candles barely move within an hour.
+_CACHE_TTL_BY_INTERVAL = {
+    "1m": 60,
+    "5m": 120,
+    "15m": 300,
+    "30m": 600,
+    "1h": 900,
+    "2h": 1200,
+    "4h": 1800,
+    "8h": 3600,
+    "12h": 3600,
+    "1d": 3600,
+    "1w": 7200,
+}
+
+
+def _ttl_for(interval: str) -> int:
+    return _CACHE_TTL_BY_INTERVAL.get(interval, _CACHE_TTL_SECONDS)
+
 # One recompute lock per cache key so concurrent requests / background
 # refreshes never train the same pair twice at once (single-flight).
 _locks_guard = threading.Lock()
@@ -112,7 +132,7 @@ def health():
 @app.get("/api/signals")
 def signals(
     symbol: str = Query(default="BTC", description="Hyperliquid perp coin, e.g. BTC, ETH, HYPE"),
-    interval: str = Query(default="1h", description="5m | 15m | 1h | 4h | 1d"),
+    interval: str = Query(default="1h", description="1m | 5m | 15m | 30m | 1h | 2h | 4h | 8h | 12h | 1d | 1w"),
     refresh: bool = Query(default=False, description="Bypass the cache and retrain"),
 ):
     symbol = symbol.strip().upper()
@@ -129,7 +149,7 @@ def signals(
     cached = _CACHE.get(key)
 
     # Fresh cache: return immediately.
-    if cached and not refresh and now - cached[0] < _CACHE_TTL_SECONDS:
+    if cached and not refresh and now - cached[0] < _ttl_for(interval):
         payload = cached[1]
         payload["cache"] = {"hit": True, "age_seconds": int(now - cached[0])}
         return payload
@@ -151,7 +171,7 @@ def signals(
     lock = _key_lock(key)
     with lock:
         recheck = _CACHE.get(key)
-        if recheck and not refresh and time.time() - recheck[0] < _CACHE_TTL_SECONDS:
+        if recheck and not refresh and time.time() - recheck[0] < _ttl_for(interval):
             payload = recheck[1]
             payload["cache"] = {"hit": True, "age_seconds": int(time.time() - recheck[0])}
             return payload
@@ -169,5 +189,5 @@ def signals(
                 )
             raise HTTPException(status_code=502, detail=f"Market data error: {text[:200]}")
 
-    payload["cache"] = {"hit": False, "ttl_seconds": _CACHE_TTL_SECONDS}
+    payload["cache"] = {"hit": False, "ttl_seconds": _ttl_for(interval)}
     return payload

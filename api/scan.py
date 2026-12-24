@@ -28,7 +28,7 @@ MAX_SYMBOLS = 10
 @app.get("/api/scan")
 def scan(
     symbols: str = Query(default="", description="Comma-separated pairs; defaults to the watchlist"),
-    interval: str = Query(default="1h", description="5m | 15m | 1h | 4h | 1d"),
+    interval: str = Query(default="1h", description="1m | 5m | 15m | 30m | 1h | 2h | 4h | 8h | 12h | 1d | 1w"),
 ):
     interval = interval.strip()
     if interval not in engine.SUPPORTED_INTERVALS:

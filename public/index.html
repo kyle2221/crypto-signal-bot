@@ -107,7 +107,7 @@
   /* ---- center: charts ---- */
   .chartcol{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
   .ctool{display:flex;align-items:center;gap:14px;padding:6px 12px;border-bottom:1px solid var(--line)}
-  .itabs{display:flex;gap:2px}
+  .itabs{display:flex;gap:2px;flex-wrap:wrap}
   .itab{font-size:11.5px;color:var(--muted);border-radius:6px;padding:4px 9px;font-variant-numeric:tabular-nums}
   .itab:hover{color:var(--text);background:var(--panel2)}
   .itab.on{color:var(--teal);background:rgba(80,210,193,.10)}
@@ -349,8 +349,8 @@
 'use strict';
 /* ================= state & helpers ================= */
 var $ = function(id){ return document.getElementById(id); };
-var INTERVALS = ['5m','15m','1h','4h','1d'];
-var INT_LABEL = {'5m':'5m','15m':'15m','1h':'1h','4h':'4h','1d':'1D'};
+var INTERVALS = ['1m','5m','15m','30m','1h','2h','4h','8h','12h','1d','1w'];
+var INT_LABEL = {'1m':'1m','5m':'5m','15m':'15m','30m':'30m','1h':'1h','2h':'2h','4h':'4h','8h':'8h','12h':'12h','1d':'1D','1w':'1W'};
 var SEED = ['BTC','ETH','SOL','XRP','DOGE','ADA','LINK','AVAX','SUI','HYPE','TRX','LTC','DOT','APT','ARB','OP']
   .map(function(b){ return {symbol:b, base:b, last:null, change_pct:null, quote_volume:null}; });
 
@@ -386,7 +386,7 @@ function ticks(mn,mx,n){
   for(v=Math.ceil(mn/step)*step; v<=mx+step*1e-6; v+=step) out.push(v);
   return out; }
 function tlabel(s, interval){
-  if(interval==='1d') return s.slice(5,10);
+  if(interval==='1d'||interval==='1w') return s.slice(5,10);
   var hh=s.slice(11,16);
   return hh==='00:00' ? s.slice(5,10) : hh; }
 
@@ -834,7 +834,7 @@ function drawMain(){
   });
   g.textAlign='center'; g.fillStyle='#5c626b';
   /* time ticks aligned to candle boundaries (Hyperliquid-style axis) */
-  var TICKSTEP={'5m':12,'15m':8,'1h':24,'4h':6,'1d':7};
+  var TICKSTEP={'1m':12,'5m':12,'15m':8,'30m':8,'1h':24,'2h':12,'4h':6,'8h':6,'12h':6,'1d':7,'1w':7};
   var step=TICKSTEP[p.interval]||10, start=0;
   if(p.interval!=='1d'){
     var found=-1, si;
